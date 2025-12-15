@@ -70,7 +70,7 @@ export function Dashboard() {
             }`}
           />
           <span className="text-sm text-gray-400">
-            {wsStatus === 'connected' ? 'Verbunden' : wsStatus === 'connecting' ? 'Verbinde...' : 'Getrennt'}
+            {wsStatus === 'connected' ? 'Connected' : wsStatus === 'connecting' ? 'Connecting...' : 'Disconnected'}
           </span>
         </div>
       </div>
@@ -78,31 +78,31 @@ export function Dashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="bg-gray-800 rounded-lg p-4">
-          <div className="text-gray-400 text-sm">Maschinen-Status</div>
+          <div className="text-gray-400 text-sm">Machine Status</div>
           <div className="text-xl font-bold text-white mt-1">
             {machineStatus?.state || '-'}
           </div>
           <div className="text-sm text-gray-500 mt-1">
-            Modus: {machineStatus?.mode || '-'}
+            Mode: {machineStatus?.mode || '-'}
           </div>
         </div>
 
         <div className="bg-gray-800 rounded-lg p-4">
-          <div className="text-gray-400 text-sm">Geräte</div>
+          <div className="text-gray-400 text-sm">Devices</div>
           <div className="text-xl font-bold text-white mt-1">{deviceCount}</div>
-          <div className="text-sm text-gray-500 mt-1">Konfiguriert</div>
+          <div className="text-sm text-gray-500 mt-1">Configured</div>
         </div>
 
         <div className="bg-gray-800 rounded-lg p-4">
           <div className="text-gray-400 text-sm">Workflows</div>
           <div className="text-xl font-bold text-white mt-1">{workflowCount}</div>
-          <div className="text-sm text-gray-500 mt-1">Verfügbar</div>
+          <div className="text-sm text-gray-500 mt-1">Available</div>
         </div>
       </div>
 
       {/* Machine Control */}
       <div className="bg-gray-800 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Maschinensteuerung</h2>
+        <h2 className="text-lg font-semibold text-white mb-4">Machine Control</h2>
         <div className="flex gap-3">
           <button
             onClick={() => handleCommand('stop')}
@@ -127,7 +127,7 @@ export function Dashboard() {
 
       {/* User Info */}
       <div className="bg-gray-800 rounded-lg p-4">
-        <h2 className="text-lg font-semibold text-white mb-2">Angemeldet als</h2>
+        <h2 className="text-lg font-semibold text-white mb-2">Logged in as</h2>
         <div className="text-gray-300">
           <span className="font-medium">{user?.username}</span>
           <span className="text-gray-500 ml-2">({user?.role})</span>

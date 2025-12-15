@@ -20,7 +20,7 @@ export function Devices() {
         setDevices(data.devices);
       } catch (err) {
         const apiError = err as { error?: { message?: string } };
-        setError(apiError.error?.message || 'Fehler beim Laden der Geräte');
+        setError(apiError.error?.message || 'Failed to load devices');
       } finally {
         setIsLoading(false);
       }
@@ -32,7 +32,7 @@ export function Devices() {
   if (isLoading) {
     return (
       <div className="p-6">
-        <div className="text-gray-400">Lade Geräte...</div>
+        <div className="text-gray-400">Loading devices...</div>
       </div>
     );
   }
@@ -49,10 +49,10 @@ export function Devices() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold text-white mb-6">Geräte</h1>
+      <h1 className="text-2xl font-bold text-white mb-6">Devices</h1>
 
       {devices.length === 0 ? (
-        <div className="text-gray-400">Keine Geräte konfiguriert.</div>
+        <div className="text-gray-400">No devices configured.</div>
       ) : (
         <div className="grid gap-4">
           {devices.map((device) => (
@@ -71,7 +71,7 @@ export function Devices() {
                   }`}
                 />
                 <span className="text-sm text-gray-400">
-                  {device.connected ? 'Verbunden' : 'Getrennt'}
+                  {device.connected ? 'Connected' : 'Disconnected'}
                 </span>
               </div>
             </div>

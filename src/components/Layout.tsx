@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { path: '/', label: 'Dashboard' },
-  { path: '/devices', label: 'Geräte' },
+  { path: '/devices', label: 'Devices' },
   { path: '/workflows', label: 'Workflows' },
 ];
 
@@ -56,7 +56,7 @@ export function Layout() {
               onClick={handleLogout}
               className="text-sm text-gray-400 hover:text-white transition-colors"
             >
-              Abmelden
+              Logout
             </button>
           </div>
         </div>

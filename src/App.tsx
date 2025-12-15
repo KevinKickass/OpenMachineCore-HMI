@@ -12,7 +12,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
-        <div className="text-gray-400">Lade...</div>
+        <div className="text-gray-400">Loading...</div>
       </div>
     );
   }
@@ -30,7 +30,7 @@ function AppRoutes() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
-        <div className="text-gray-400">Lade...</div>
+        <div className="text-gray-400">Loading...</div>
       </div>
     );
   }

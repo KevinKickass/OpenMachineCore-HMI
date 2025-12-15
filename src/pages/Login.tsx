@@ -20,7 +20,7 @@ export function Login() {
       navigate('/');
     } catch (err) {
       const apiError = err as { error?: { message?: string } };
-      setError(apiError.error?.message || 'Login fehlgeschlagen');
+      setError(apiError.error?.message || 'Login failed');
     } finally {
       setIsLoading(false);
     }
@@ -42,7 +42,7 @@ export function Login() {
 
           <div>
             <label htmlFor="username" className="block text-sm font-medium text-gray-300 mb-1">
-              Benutzername
+              Username
             </label>
             <input
               id="username"
@@ -56,7 +56,7 @@ export function Login() {
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-1">
-              Passwort
+              Password
             </label>
             <input
               id="password"
@@ -73,7 +73,7 @@ export function Login() {
             disabled={isLoading}
             className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-medium rounded transition-colors"
           >
-            {isLoading ? 'Anmelden...' : 'Anmelden'}
+            {isLoading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
       </div>
