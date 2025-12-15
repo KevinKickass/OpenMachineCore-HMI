@@ -1,137 +1,246 @@
 import { useState, useEffect } from 'react';
-import { apiClient } from '../api/client';
+import { useConnection } from '../context/ConnectionContext';
 import { useAuth } from '../context/AuthContext';
-import { useWebSocket, type WebSocketMessage } from '../hooks/useWebSocket';
-
-const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8080/api/v1/ws/live';
+import { OperatorHeader } from '../components/OperatorHeader';
+import { FunctionBar, type FunctionButton } from '../components/FunctionBar';
+import { LoginModal } from '../components/LoginModal';
+import { WorkflowsModal } from '../components/WorkflowsModal';
 
 export function Dashboard() {
-  const { token, user } = useAuth();
-  const [machineStatus, setMachineStatus] = useState<{
-    state: string;
-    mode: string;
-    active_workflow?: string;
-  } | null>(null);
-  const [deviceCount, setDeviceCount] = useState<number>(0);
-  const [workflowCount, setWorkflowCount] = useState<number>(0);
+  const { machineStatus, send } = useConnection();
+  const { isAuthenticated } = useAuth();
+  const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showWorkflowsModal, setShowWorkflowsModal] = useState(false);
 
-  const handleWebSocketMessage = (message: WebSocketMessage) => {
-    console.log('WebSocket message:', message);
-    if (message.type === 'machine_status') {
-      setMachineStatus(message.payload as typeof machineStatus);
+  const isRunning = machineStatus?.state?.toLowerCase() === 'running';
+  const isStopped = machineStatus?.state?.toLowerCase() === 'stopped';
+  const isReady = machineStatus?.state?.toLowerCase() === 'ready';
+
+  const handleStartStop = () => {
+    if (isRunning) {
+      send({ type: 'machine_command', payload: { command: 'stop' } });
+    } else {
+      send({ type: 'machine_command', payload: { command: 'start' } });
     }
   };
 
-  const { status: wsStatus } = useWebSocket({
-    url: WS_URL,
-    token: token || '',
-    onMessage: handleWebSocketMessage,
-  });
+  const handleHome = () => {
+    send({ type: 'machine_command', payload: { command: 'home' } });
+  };
 
+  const handleServiceMenu = () => {
+    if (!isAuthenticated) {
+      setShowLoginModal(true);
+    } else {
+      setServiceMenuOpen(!serviceMenuOpen);
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    setShowLoginModal(false);
+    setServiceMenuOpen(true);
+  };
+
+  const functionButtons: (FunctionButton | null)[] = [
+    // F1: Start/Stop
+    {
+      label: isRunning ? 'STOP' : 'START',
+      onClick: handleStartStop,
+      variant: isRunning ? 'red' : 'green',
+      disabled: !isRunning && !isStopped && !isReady,
+    },
+    // F2: Empty
+    null,
+    // F3: Home
+    {
+      label: 'HOME',
+      onClick: handleHome,
+      variant: 'default',
+      disabled: isRunning,
+    },
+    // F4: Service Menu
+    {
+      label: 'SERVICE',
+      onClick: handleServiceMenu,
+      variant: serviceMenuOpen ? 'yellow' : 'default',
+    },
+    // F5: Empty
+    null,
+    // F6: Empty
+    null,
+  ];
+
+  return (
+    <div className="h-screen flex flex-col bg-gray-900">
+      {/* Header */}
+      <OperatorHeader
+        machineName="Demo Machine"
+        okCount={0}
+        nokCount={0}
+      />
+
+      {/* Main Content Area */}
+      <main className="flex-1 p-4 overflow-auto">
+        {serviceMenuOpen ? (
+          <ServiceMenuPanel
+            onClose={() => setServiceMenuOpen(false)}
+            onButtonClick={(id) => {
+              if (id === 'E') setShowWorkflowsModal(true);
+            }}
+            disableKeyboard={showWorkflowsModal}
+          />
+        ) : (
+          <WorkflowVisualization machineStatus={machineStatus} />
+        )}
+      </main>
+
+      {/* Function Buttons */}
+      <FunctionBar buttons={functionButtons} disableKeyboard={serviceMenuOpen} />
+
+      {/* Login Modal */}
+      {showLoginModal && (
+        <LoginModal
+          onClose={() => setShowLoginModal(false)}
+          onSuccess={handleLoginSuccess}
+        />
+      )}
+
+      {/* Workflows Modal */}
+      {showWorkflowsModal && (
+        <WorkflowsModal onClose={() => setShowWorkflowsModal(false)} />
+      )}
+    </div>
+  );
+}
+
+// Placeholder for workflow visualization
+function WorkflowVisualization({ machineStatus }: { machineStatus: { state: string; mode: string; active_workflow?: string } | null }) {
+  return (
+    <div className="h-full flex flex-col items-center justify-center">
+      <div className="text-center">
+        <div className="text-6xl font-bold text-white mb-4">
+          {machineStatus?.state || '-'}
+        </div>
+        <div className="text-xl text-gray-400">
+          Mode: {machineStatus?.mode || '-'}
+        </div>
+        {machineStatus?.active_workflow && (
+          <div className="text-lg text-blue-400 mt-4">
+            Workflow: {machineStatus.active_workflow}
+          </div>
+        )}
+      </div>
+      <div className="mt-12 text-gray-600 text-sm">
+        Workflow visualization area
+      </div>
+    </div>
+  );
+}
+
+// Service menu button configuration
+interface ServiceButton {
+  id: string;
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}
+
+const serviceButtons: (ServiceButton | null)[][] = [
+  // Row 1: A B C D
+  [
+    { id: 'A', label: 'I/O' },
+    { id: 'B', label: '-' },
+    { id: 'C', label: '-' },
+    { id: 'D', label: '-' },
+  ],
+  // Row 2: E F G H
+  [
+    { id: 'E', label: 'Workflows' },
+    { id: 'F', label: '-' },
+    { id: 'G', label: '-' },
+    { id: 'H', label: '-' },
+  ],
+  // Row 3: I J K L
+  [
+    { id: 'I', label: '-' },
+    { id: 'J', label: '-' },
+    { id: 'K', label: '-' },
+    { id: 'L', label: '-' },
+  ],
+  // Row 4: M N O P
+  [
+    { id: 'M', label: 'User Mgmt' },
+    { id: 'N', label: '-' },
+    { id: 'O', label: '-' },
+    { id: 'P', label: '-' },
+  ],
+];
+
+function ServiceMenuPanel({ onClose, onButtonClick, disableKeyboard = false }: { onClose: () => void; onButtonClick?: (id: string) => void; disableKeyboard?: boolean }) {
+  const handleButtonClick = (button: ServiceButton) => {
+    console.log(`Service button clicked: ${button.id} - ${button.label}`);
+    onButtonClick?.(button.id);
+  };
+
+  // Keyboard support for A-P keys
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [machine, devices, workflows] = await Promise.all([
-          apiClient.getMachineStatus(),
-          apiClient.listDevices(),
-          apiClient.listWorkflows(),
-        ]);
-        setMachineStatus(machine);
-        setDeviceCount(devices.count);
-        setWorkflowCount(workflows.count);
-      } catch (err) {
-        console.error('Failed to fetch dashboard data:', err);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (disableKeyboard) return;
+
+      const key = event.key.toUpperCase();
+
+      // Find button matching the key
+      for (const row of serviceButtons) {
+        for (const button of row) {
+          if (button && button.id === key && !button.disabled) {
+            event.preventDefault();
+            handleButtonClick(button);
+            return;
+          }
+        }
       }
     };
 
-    fetchData();
-  }, []);
-
-  const handleCommand = async (command: string) => {
-    try {
-      await apiClient.executeMachineCommand(command);
-    } catch (err) {
-      console.error('Command failed:', err);
-    }
-  };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [disableKeyboard]);
 
   return (
-    <div className="p-6">
+    <div className="h-full bg-gray-800 rounded-lg p-6 flex flex-col">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-        <div className="flex items-center gap-2">
-          <span
-            className={`w-3 h-3 rounded-full ${
-              wsStatus === 'connected'
-                ? 'bg-green-500'
-                : wsStatus === 'connecting'
-                ? 'bg-yellow-500'
-                : 'bg-red-500'
-            }`}
-          />
-          <span className="text-sm text-gray-400">
-            {wsStatus === 'connected' ? 'Connected' : wsStatus === 'connecting' ? 'Connecting...' : 'Disconnected'}
-          </span>
-        </div>
+        <h2 className="text-2xl font-bold text-white">Service Menu</h2>
+        <button
+          onClick={onClose}
+          className="text-gray-400 hover:text-white transition-colors text-lg"
+        >
+          ✕ Close
+        </button>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div className="bg-gray-800 rounded-lg p-4">
-          <div className="text-gray-400 text-sm">Machine Status</div>
-          <div className="text-xl font-bold text-white mt-1">
-            {machineStatus?.state || '-'}
+      {/* 4x3 Button Grid */}
+      <div className="flex-1 flex flex-col gap-4">
+        {serviceButtons.map((row, rowIndex) => (
+          <div key={rowIndex} className="flex-1 flex gap-4">
+            {row.map((button) =>
+              button ? (
+                <button
+                  key={button.id}
+                  onClick={() => handleButtonClick(button)}
+                  disabled={button.disabled}
+                  className="flex-1 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:opacity-50
+                             rounded-lg flex flex-col items-center justify-center gap-2
+                             transition-colors border border-gray-600 hover:border-gray-500"
+                >
+                  <span className="text-xs text-gray-400 font-mono">{button.id}</span>
+                  <span className="text-white font-medium text-center px-2">{button.label}</span>
+                </button>
+              ) : (
+                <div key={`empty-${rowIndex}`} className="flex-1" />
+              )
+            )}
           </div>
-          <div className="text-sm text-gray-500 mt-1">
-            Mode: {machineStatus?.mode || '-'}
-          </div>
-        </div>
-
-        <div className="bg-gray-800 rounded-lg p-4">
-          <div className="text-gray-400 text-sm">Devices</div>
-          <div className="text-xl font-bold text-white mt-1">{deviceCount}</div>
-          <div className="text-sm text-gray-500 mt-1">Configured</div>
-        </div>
-
-        <div className="bg-gray-800 rounded-lg p-4">
-          <div className="text-gray-400 text-sm">Workflows</div>
-          <div className="text-xl font-bold text-white mt-1">{workflowCount}</div>
-          <div className="text-sm text-gray-500 mt-1">Available</div>
-        </div>
-      </div>
-
-      {/* Machine Control */}
-      <div className="bg-gray-800 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Machine Control</h2>
-        <div className="flex gap-3">
-          <button
-            onClick={() => handleCommand('stop')}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition-colors"
-          >
-            STOP
-          </button>
-          <button
-            onClick={() => handleCommand('home')}
-            className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded font-medium transition-colors"
-          >
-            HOME
-          </button>
-          <button
-            onClick={() => handleCommand('start')}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium transition-colors"
-          >
-            START
-          </button>
-        </div>
-      </div>
-
-      {/* User Info */}
-      <div className="bg-gray-800 rounded-lg p-4">
-        <h2 className="text-lg font-semibold text-white mb-2">Logged in as</h2>
-        <div className="text-gray-300">
-          <span className="font-medium">{user?.username}</span>
-          <span className="text-gray-500 ml-2">({user?.role})</span>
-        </div>
+        ))}
       </div>
     </div>
   );

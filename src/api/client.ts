@@ -168,6 +168,14 @@ export class ApiClient {
     }>(`/workflows/${id}`);
   }
 
+  async deleteWorkflow(id: string) {
+    return this.request<{
+      message: string;
+    }>(`/workflows/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   async executeWorkflow(id: string, input?: Record<string, unknown>) {
     return this.request<{
       execution_id: string;
@@ -210,8 +218,15 @@ export class ApiClient {
   async getMachineStatus() {
     return this.request<{
       state: string;
-      mode: string;
-      active_workflow?: string;
+      execution_id?: string;
+      error_message?: string;
+      production_cycles: number;
+      last_state_change: string;
+      config?: {
+        stop_workflow_id?: string;
+        home_workflow_id?: string;
+        production_workflow_id?: string;
+      };
     }>('/machine/status');
   }
 
@@ -222,6 +237,19 @@ export class ApiClient {
     }>('/machine/command', {
       method: 'POST',
       body: JSON.stringify({ command }),
+    });
+  }
+
+  async configureMachine(config: {
+    stop_workflow_id: string;
+    home_workflow_id: string;
+    production_workflow_id: string;
+  }) {
+    return this.request<{
+      message: string;
+    }>('/machine/configure', {
+      method: 'POST',
+      body: JSON.stringify(config),
     });
   }
 

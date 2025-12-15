@@ -2,9 +2,9 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
-  { path: '/', label: 'Dashboard' },
-  { path: '/devices', label: 'Devices' },
-  { path: '/workflows', label: 'Workflows' },
+  { path: '/', label: 'Operator View' },
+  { path: '/admin/devices', label: 'Devices' },
+  { path: '/admin/workflows', label: 'Workflows' },
 ];
 
 export function Layout() {
@@ -47,18 +47,27 @@ export function Layout() {
         </nav>
 
         <div className="absolute bottom-0 w-64 p-4 border-t border-gray-700">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-sm font-medium text-white">{user?.username}</div>
-              <div className="text-xs text-gray-400">{user?.role}</div>
+          {user ? (
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-sm font-medium text-white">{user.username}</div>
+                <div className="text-xs text-gray-400">{user.role}</div>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="text-sm text-gray-400 hover:text-white transition-colors"
+              >
+                Logout
+              </button>
             </div>
-            <button
-              onClick={handleLogout}
-              className="text-sm text-gray-400 hover:text-white transition-colors"
+          ) : (
+            <NavLink
+              to="/login"
+              className="block text-center text-sm text-blue-400 hover:text-blue-300 transition-colors"
             >
-              Logout
-            </button>
-          </div>
+              Login for extended features
+            </NavLink>
+          )}
         </div>
       </aside>
 
